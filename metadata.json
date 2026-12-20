@@ -1,0 +1,6 @@
+{
+  "name": "ROTA",
+  "description": "Türkiye’de yaşayan 18–30 yaş arası gençler için gerçekçi, uygulanabilir ve kişiselleştirilmiş dijital yaşam rehberi ve karar pusulası.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
