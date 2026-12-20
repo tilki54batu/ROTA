@@ -18,7 +18,10 @@ import { EMPTY_PROFILE, formatTRY } from '../lib/storage';
 import { ErrorBanner, ImageWithFallback, LegalFooterNote, LoadingPanel } from './ui/RotaPrimitives';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 
-const HERO_IMG = '/src/assets/images/rota_onboarding_hero_1797784132428.jpg';
+const ILLUS_MONEY = '/src/assets/images/rota_illus_money_1797786154256.jpg';
+const ILLUS_CAREER = '/src/assets/images/rota_illus_career_1797786152563.jpg';
+const ILLUS_CALM = '/src/assets/images/rota_illus_calm_1797786150915.jpg';
+const ILLUS_TALK = '/src/assets/images/rota_illus_talk_1797786153148.jpg';
 
 const HOUSING_OPTIONS: HousingStatus[] = ['Kira', 'Aile yanında', 'Yurt', 'Ev arkadaşı', 'Diğer'];
 
@@ -83,9 +86,15 @@ export function Onboarding({
 
   const validateAndNext = () => {
     setFormError(null);
-    if (step === 1 && !profile.city.trim()) {
-      setFormError('Lütfen yaşadığın şehri yaz.');
-      return;
+    if (step === 1) {
+      if (!profile.city.trim()) {
+        setFormError('Lütfen yaşadığın şehri yaz.');
+        return;
+      }
+      if (profile.age < 18 || profile.age > 35) {
+        setFormError('Yaşını 18–35 arasında yaz.');
+        return;
+      }
     }
     if (step === 2 && (profile.monthlyNetIncome < 0 || profile.fixedExpenses < 0)) {
       setFormError('Gelir ve gider tutarları negatif olamaz.');
@@ -120,14 +129,19 @@ export function Onboarding({
     }
   };
 
+  const inputClass =
+    'mt-1.5 min-h-[46px] w-full rounded-2xl bg-[#FBF7F0] px-4 text-sm text-[#1E2430] placeholder:text-[#7A828F] focus:outline-none focus:ring-2 focus:ring-[#1E2430]/15';
+
   if (step === 0) {
     return (
-      <div className="min-h-dvh bg-[#070B14] text-slate-100">
-        <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <div className="min-h-dvh bg-[#FBF7F0] text-[#1E2430]">
+        <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Compass className="h-6 w-6 text-orange-500" aria-hidden="true" />
-              <span className="font-display text-xl font-bold tracking-tight text-slate-50">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1E2430] text-[#FAF1B6]">
+                <Compass className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="font-display text-xl font-bold tracking-tight text-[#1E2430]">
                 ROTA
               </span>
             </div>
@@ -136,32 +150,28 @@ export function Onboarding({
               <button
                 type="button"
                 onClick={onUseDemo}
-                className="min-h-[40px] rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-white whitespace-nowrap"
+                className="min-h-[40px] rounded-2xl bg-[#F3EDE2] px-3.5 text-xs font-semibold text-[#1E2430] hover:bg-[#EAE1D2] whitespace-nowrap"
               >
                 Örnek profili aç
               </button>
             </div>
           </div>
 
-          <div className="mt-8 grid flex-1 items-stretch gap-8 lg:mt-12 lg:grid-cols-12">
-            <div className="flex flex-col justify-center lg:col-span-6">
-              <p className="text-sm font-medium text-orange-400">
-                18–30 yaş · Türkiye şartlarına göre dijital yaşam pusulası
-              </p>
-              <h1 className="mt-4 font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-slate-50">
-                Klişe motivasyon yok. Önce gerçeklik, sonra net bir adım.
+          <div className="mt-10 grid flex-1 items-center gap-10 lg:mt-8 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-6">
+              <h1 className="font-display text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-tight text-[#1E2430] [text-wrap:balance]">
+                ROTA’ya hoş geldin.
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
-                Kariyer, kira, borç, işsizlik, tükenmişlik ya da büyük bir karar eşiğindeyken
-                düşüncelerini sakinleştir, riskleri gör ve bu hafta yapabileceğin uygulanabilir
-                adımları çıkar.
+              <p className="max-w-lg text-base leading-relaxed text-[#4C5564] sm:text-lg">
+                Hayatını bir gecede düzeltmeye çalışmayacağız. Önce kafandaki düğümü bulacağız,
+                sonra bugün atabileceğin en küçük adımı seçeceğiz.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-400 active:scale-[0.99] whitespace-nowrap"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-[#1E2430] px-7 text-sm font-semibold text-[#FBF7F0] transition-colors hover:bg-[#313A4B] whitespace-nowrap"
                 >
                   5 kısa soruyla başla
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -169,51 +179,50 @@ export function Onboarding({
                 <button
                   type="button"
                   onClick={onUseDemo}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#0E1526] px-5 py-3 text-sm font-semibold text-slate-100 transition-colors hover:border-slate-500 hover:bg-[#141D33] whitespace-nowrap"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-[#FAF1B6] px-5 text-sm font-semibold text-[#1E2430] transition-colors hover:bg-[#F5E99E] whitespace-nowrap"
                 >
-                  <UserCheck className="h-4 w-4 text-sky-400" aria-hidden="true" />
+                  <UserCheck className="h-4 w-4" aria-hidden="true" />
                   Örnek profil ile dene
                 </button>
               </div>
-
-              <div className="mt-8 border-t border-slate-800/80 pt-5 text-sm leading-relaxed text-slate-400">
-                <p className="font-medium text-slate-300">Örnek profil:</p>
-                <p className="mt-1">
-                  24 yaşında, İstanbul’da kirada yaşayan, gelir-gider dengesi zorlanan, kariyer
-                  değiştirmek isteyen ve geleceğiyle ilgili kararsız bir genç.
-                </p>
-              </div>
             </div>
 
-            <div className="flex flex-col lg:col-span-6">
-              <div className="relative flex-1 overflow-hidden rounded-3xl border border-slate-800/80 min-h-[260px] lg:min-h-[440px]">
+            <div className="grid grid-cols-2 gap-3.5 lg:col-span-6">
+              <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-[#D8ECFC] p-5 text-center">
                 <ImageWithFallback
-                  src={HERO_IMG}
-                  alt="Akşam üzeri İstanbul Boğazı manzarası"
-                  className="h-full w-full"
-                  overlayClassName="bg-gradient-to-t from-[#070B14]/90 via-[#070B14]/25 to-transparent"
+                  src={ILLUS_MONEY}
+                  alt="Para ve kahve"
+                  className="h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
+                  fallbackBg="bg-[#D8ECFC]"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                  <p className="text-xs font-medium text-slate-300">60 saniyede netlik</p>
-                  <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-slate-100">
-                    <div>
-                      <span className="font-mono-num text-xs text-orange-400">01.</span>
-                      <p className="mt-0.5 font-medium">Ne yapmaman gerektiğini gör</p>
-                    </div>
-                    <div>
-                      <span className="font-mono-num text-xs text-orange-400">02.</span>
-                      <p className="mt-0.5 font-medium">Finansal riskini gerçek sayıyla ölç</p>
-                    </div>
-                    <div>
-                      <span className="font-mono-num text-xs text-orange-400">03.</span>
-                      <p className="mt-0.5 font-medium">Bu hafta yapılacak 3 adımı al</p>
-                    </div>
-                    <div>
-                      <span className="font-mono-num text-xs text-orange-400">04.</span>
-                      <p className="mt-0.5 font-medium">Gerektiğinde uzman teyidini bil</p>
-                    </div>
-                  </div>
-                </div>
+                <span className="text-sm font-bold text-[#1E2430]">Para</span>
+              </div>
+              <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-[#D8F0E1] p-5 text-center">
+                <ImageWithFallback
+                  src={ILLUS_CAREER}
+                  alt="Yol ayrımı ve çanta"
+                  className="h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
+                  fallbackBg="bg-[#D8F0E1]"
+                />
+                <span className="text-sm font-bold text-[#1E2430]">Kariyer</span>
+              </div>
+              <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-[#FCE2DA] p-5 text-center">
+                <ImageWithFallback
+                  src={ILLUS_CALM}
+                  alt="Sakin nefes"
+                  className="h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
+                  fallbackBg="bg-[#FCE2DA]"
+                />
+                <span className="text-sm font-bold text-[#1E2430]">Kafam çok dolu</span>
+              </div>
+              <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-[#FAF1B6] p-5 text-center">
+                <ImageWithFallback
+                  src={ILLUS_TALK}
+                  alt="Konuşma balonu"
+                  className="h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
+                  fallbackBg="bg-[#FAF1B6]"
+                />
+                <span className="text-sm font-bold text-[#1E2430]">Biraz konuşalım</span>
               </div>
             </div>
           </div>
@@ -226,165 +235,138 @@ export function Onboarding({
 
   if (step === 6 && summary) {
     return (
-      <div className="min-h-dvh bg-[#070B14] text-slate-100 px-4 py-6 sm:px-6 lg:py-10">
-        <div className="mx-auto max-w-4xl">
+      <div className="min-h-dvh bg-[#FBF7F0] px-4 py-6 text-[#1E2430] sm:px-6 lg:py-10">
+        <div className="mx-auto max-w-3xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-orange-500" aria-hidden="true" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1E2430] text-[#FAF1B6]">
+                <Compass className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span className="font-display text-lg font-bold">ROTA</span>
             </div>
             <button
               type="button"
               onClick={() => setStep(5)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm text-slate-300 hover:bg-slate-800/70 hover:text-white"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl bg-[#F3EDE2] px-3.5 text-xs font-semibold text-[#1E2430]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Yanıtları düzenle
+              Düzenle
             </button>
           </div>
 
           <header className="mt-6">
-            <p className="text-xs font-medium text-orange-400">Kişisel başlangıç özeti</p>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-50">
-              {profile.name ? `${profile.name}, ` : ''}tabloyu netleştirelim.
+            <p className="text-xs font-semibold text-[#566070]">Kişisel başlangıç özeti</p>
+            <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#1E2430]">
+              {profile.name ? `${profile.name}, ` : ''}tabloyu sadeleştirelim.
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-300">
+            <p className="mt-2 text-base leading-relaxed text-[#434954]">
               {summary.situationSummary}
             </p>
           </header>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <section className="rounded-2xl border border-rose-500/30 bg-[#18111A] p-5">
-              <div className="flex items-center gap-2 text-rose-400">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <section className="rounded-3xl bg-[#FCE2DA] p-5">
+              <div className="flex items-center gap-2 text-[#B84A2C]">
                 <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <h2 className="text-sm font-semibold">Şu an kaçınman gereken 1 riskli karar</h2>
+                <h2 className="text-xs font-bold">Şu an kaçınman gereken risk</h2>
               </div>
-              <p className="mt-3 font-display text-lg font-semibold text-slate-50">
+              <p className="mt-2 font-display text-lg font-bold text-[#1E2430]">
                 {summary.riskyDecisionToAvoid.title}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#4D1D16]">
                 {summary.riskyDecisionToAvoid.why}
               </p>
             </section>
 
-            <section className="rounded-2xl border border-orange-500/25 bg-[#0E1526] p-5">
-              <div className="flex items-center gap-2 text-orange-400">
+            <section className="rounded-3xl bg-[#D8ECFC] p-5">
+              <div className="flex items-center gap-2 text-[#235D8F]">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <h2 className="text-sm font-semibold">En önemli finansal risk</h2>
+                <h2 className="text-xs font-bold">Önce cebimize bakalım</h2>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-slate-200">
+              <p className="mt-2 text-sm leading-relaxed text-[#1E2430]">
                 {summary.topFinancialRisk}
               </p>
-              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800/80 pt-3 text-xs text-slate-400 font-mono-num">
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-[#1E2430]/10 pt-2.5 font-mono-num text-xs text-[#2C4B68]">
                 <span>Gelir: {formatTRY(profile.monthlyNetIncome)}</span>
-                <span>Zorunlu gider: {formatTRY(profile.fixedExpenses)}</span>
+                <span>Zorunlu: {formatTRY(profile.fixedExpenses)}</span>
                 <span>Birikim: {formatTRY(profile.cashSavings)}</span>
               </div>
             </section>
           </div>
 
-          <section className="mt-6 rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-slate-50">
-              En büyük 3 baskı alanı
+          <section className="mt-5 rounded-3xl bg-[#FFFFFF] p-5 sm:p-6">
+            <h2 className="font-display text-lg font-bold text-[#1E2430]">
+              Önümüzdeki 30 günün küçük adımları
             </h2>
-            <div className="mt-4 divide-y divide-slate-800/70">
-              {summary.topPressureAreas.map((item, idx) => (
-                <div key={idx} className="py-3.5 first:pt-0 last:pb-0">
-                  <p className="text-sm font-semibold text-slate-100">
-                    <span className="font-mono-num mr-2 text-sky-400">0{idx + 1}.</span>
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{item.detail}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-6 rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold text-slate-50">
-                En güçlü 3 beceri
-              </h2>
-              <span className="text-xs text-slate-400">Kariyer ve ek gelir kaldıraçların</span>
-            </div>
-            <p className="mt-3 text-base font-medium text-sky-300">
-              {summary.topSkills.join('  ·  ')}
-            </p>
-          </section>
-
-          <section className="mt-6 rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-slate-50">
-              Önümüzdeki 30 gün için gerçekçi başlangıç planı
-            </h2>
-            <div className="mt-4 divide-y divide-slate-800/70">
+            <div className="mt-4 divide-y divide-[#1E2430]/8">
               {summary.thirtyDayPlan.map((w, idx) => (
-                <div key={idx} className="grid gap-1 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-12 sm:gap-4">
+                <div key={idx} className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-12 sm:gap-4">
                   <div className="sm:col-span-3">
-                    <p className="font-mono-num text-xs font-semibold text-orange-400">{w.week}</p>
-                    <p className="mt-0.5 text-sm font-semibold text-slate-100">{w.focus}</p>
+                    <p className="font-mono-num text-xs font-bold text-[#1D6B45]">{w.week}</p>
+                    <p className="mt-0.5 text-sm font-bold text-[#1E2430]">{w.focus}</p>
                   </div>
-                  <p className="text-sm leading-relaxed text-slate-300 sm:col-span-9">{w.action}</p>
+                  <p className="text-sm leading-relaxed text-[#434954] sm:col-span-9">{w.action}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => onComplete(profile, summary)}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-400 sm:w-auto"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1E2430] px-7 text-sm font-semibold text-[#FBF7F0] hover:bg-[#313A4B] sm:w-auto"
             >
               Ana sayfama geç
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="text-xs text-slate-400">
-              Verilerin yalnızca bu tarayıcıda (localStorage) saklanır.
-            </p>
+            <p className="text-xs text-[#6B7380]">Verilerin sadece bu tarayıcıda saklanır.</p>
           </div>
 
-          <LegalFooterNote />
+          <LegalFooterNote compact />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-[#070B14] px-4 py-6 text-slate-100 sm:px-6 lg:py-10">
+    <div className="min-h-dvh bg-[#FBF7F0] px-4 py-6 text-[#1E2430] sm:px-6 lg:py-10">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-2 text-sm font-semibold text-[#4C5564] hover:text-[#1E2430]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Geri
           </button>
-          <span className="font-mono-num text-xs text-slate-400">Soru {step} / 5</span>
+          <span className="font-mono-num text-xs font-semibold text-[#6B7380]">
+            Soru {step} / 5
+          </span>
         </div>
 
-        <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE2D3]">
           <div
-            className="h-full bg-orange-500 transition-all duration-300"
+            className="h-full rounded-full bg-[#1E2430] transition-all duration-300"
             style={{ width: `${(step / 5) * 100}%` }}
           />
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-8">
+        <div className="mt-7 rounded-3xl bg-[#FFFFFF] p-5 sm:p-8">
           {step === 1 && (
             <div>
-              <h2 className="font-display text-2xl font-bold text-slate-50">
-                Şu anda hangi şehirde yaşıyorsun ve barınma durumun nasıl?
+              <h2 className="font-display text-2xl font-bold text-[#1E2430]">
+                Hangi şehirde yaşıyorsun ve barınma durumun nasıl?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Gerçekçi bir değerlendirme için kira ve şehir maliyetini bilmemiz gerekir.
+              <p className="mt-1.5 text-sm text-[#566070]">
+                Kira ve şehir giderine göre daha gerçekçi öneri verelim.
               </p>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="onb-name" className="text-xs font-medium text-slate-300">
-                    Sana nasıl hitap edelim? (opsiyonel)
+                  <label htmlFor="onb-name" className="text-xs font-semibold text-[#566070]">
+                    Sana nasıl seslenelim? (opsiyonel)
                   </label>
                   <input
                     id="onb-name"
@@ -392,11 +374,11 @@ export function Onboarding({
                     value={profile.name}
                     onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
                     placeholder="Örn: Deniz"
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-age" className="text-xs font-medium text-slate-300">
+                  <label htmlFor="onb-age" className="text-xs font-semibold text-[#566070]">
                     Yaşın
                   </label>
                   <input
@@ -406,13 +388,13 @@ export function Onboarding({
                     max={35}
                     value={profile.age}
                     onChange={(e) => setProfile((p) => ({ ...p, age: Number(e.target.value) || 18 }))}
-                    className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={`font-mono-num ${inputClass}`}
                   />
                 </div>
               </div>
 
               <div className="mt-4">
-                <label htmlFor="onb-city" className="text-xs font-medium text-slate-300">
+                <label htmlFor="onb-city" className="text-xs font-semibold text-[#566070]">
                   Şehir
                 </label>
                 <input
@@ -421,7 +403,7 @@ export function Onboarding({
                   value={profile.city}
                   onChange={(e) => setProfile((p) => ({ ...p, city: e.target.value }))}
                   placeholder="Şehir yaz"
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                  className={inputClass}
                 />
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {POPULAR_CITIES.map((city) => (
@@ -429,10 +411,10 @@ export function Onboarding({
                       key={city}
                       type="button"
                       onClick={() => setProfile((p) => ({ ...p, city }))}
-                      className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[36px] rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                         profile.city === city
-                          ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                          : 'bg-[#070B14] text-slate-400 border border-slate-800 hover:text-slate-200'
+                          ? 'bg-[#D8ECFC] text-[#1E2430]'
+                          : 'bg-[#F3EDE2] text-[#566070] hover:text-[#1E2430]'
                       }`}
                     >
                       {city}
@@ -441,18 +423,18 @@ export function Onboarding({
                 </div>
               </div>
 
-              <div className="mt-6">
-                <p className="text-xs font-medium text-slate-300">Barınma durumun</p>
+              <div className="mt-5">
+                <p className="text-xs font-semibold text-[#566070]">Barınma durumun</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {HOUSING_OPTIONS.map((opt) => (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => setProfile((p) => ({ ...p, housing: opt }))}
-                      className={`min-h-[44px] rounded-xl border px-3 text-sm font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[44px] rounded-2xl px-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                         profile.housing === opt
-                          ? 'border-orange-500/70 bg-orange-500/15 text-orange-200'
-                          : 'border-slate-800 bg-[#070B14] text-slate-300 hover:border-slate-600'
+                          ? 'bg-[#1E2430] text-[#FBF7F0]'
+                          : 'bg-[#F3EDE2] text-[#4C5564] hover:text-[#1E2430]'
                       }`}
                     >
                       {opt}
@@ -465,16 +447,16 @@ export function Onboarding({
 
           {step === 2 && (
             <div>
-              <h2 className="font-display text-2xl font-bold text-slate-50">
-                Aylık yaklaşık net gelirin ve zorunlu giderlerin ne kadar?
+              <h2 className="font-display text-2xl font-bold text-[#1E2430]">
+                Aylık yaklaşık gelirin ve zorunlu giderin ne kadar?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Kesin kuruşuna gerek yok; tahmini aralık yeterli. Gelirin yoksa 0 yazabilirsin.
+              <p className="mt-1.5 text-sm text-[#566070]">
+                Kuruşu kuruşuna gerek yok. Gelirin yoksa 0 yazabilirsin.
               </p>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="onb-income" className="text-xs font-medium text-slate-300">
+                  <label htmlFor="onb-income" className="text-xs font-semibold text-[#566070]">
                     Aylık net gelir (TL)
                   </label>
                   <input
@@ -486,12 +468,12 @@ export function Onboarding({
                     onChange={(e) =>
                       setProfile((p) => ({ ...p, monthlyNetIncome: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={`font-mono-num ${inputClass}`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-fixed" className="text-xs font-medium text-slate-300">
-                    Zorunlu giderler (kira, fatura, ulaşım, borç)
+                  <label htmlFor="onb-fixed" className="text-xs font-semibold text-[#566070]">
+                    Zorunlu giderler (kira, fatura, borç)
                   </label>
                   <input
                     id="onb-fixed"
@@ -502,11 +484,11 @@ export function Onboarding({
                     onChange={(e) =>
                       setProfile((p) => ({ ...p, fixedExpenses: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={`font-mono-num ${inputClass}`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-savings" className="text-xs font-medium text-slate-300">
+                  <label htmlFor="onb-savings" className="text-xs font-semibold text-[#566070]">
                     Nakit birikim (opsiyonel, TL)
                   </label>
                   <input
@@ -518,11 +500,11 @@ export function Onboarding({
                     onChange={(e) =>
                       setProfile((p) => ({ ...p, cashSavings: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={`font-mono-num ${inputClass}`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-debt" className="text-xs font-medium text-slate-300">
+                  <label htmlFor="onb-debt" className="text-xs font-semibold text-[#566070]">
                     Toplam borç (opsiyonel, TL)
                   </label>
                   <input
@@ -534,18 +516,18 @@ export function Onboarding({
                     onChange={(e) =>
                       setProfile((p) => ({ ...p, totalDebt: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={`font-mono-num ${inputClass}`}
                   />
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-4 text-sm">
-                <span className="text-slate-400">Zorunlu gider sonrası kalan</span>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E2430]/8 pt-4 text-sm">
+                <span className="text-[#566070]">Zorunlu gider sonrası kalan</span>
                 <span
-                  className={`font-mono-num font-semibold ${
+                  className={`font-mono-num font-bold ${
                     profile.monthlyNetIncome - profile.fixedExpenses >= 0
-                      ? 'text-emerald-400'
-                      : 'text-rose-400'
+                      ? 'text-[#1D6B45]'
+                      : 'text-[#A62E2E]'
                   }`}
                 >
                   {formatTRY(profile.monthlyNetIncome - profile.fixedExpenses)}
@@ -556,23 +538,23 @@ export function Onboarding({
 
           {step === 3 && (
             <div>
-              <h2 className="font-display text-2xl font-bold text-slate-50">
-                Şu anda seni en çok zorlayan konu ne?
+              <h2 className="font-display text-2xl font-bold text-[#1E2430]">
+                Şu an seni en çok ne zorluyor?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Tek bir ana odak seçelim; diğer başlıkları içeride istediğin zaman açabilirsin.
+              <p className="mt-1.5 text-sm text-[#566070]">
+                Bir ana başlık seç; diğerlerine içeride istediğin zaman bakabilirsin.
               </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {CHALLENGE_OPTIONS.map((opt) => (
                   <button
                     key={opt}
                     type="button"
                     onClick={() => setProfile((p) => ({ ...p, mainChallenge: opt }))}
-                    className={`min-h-[48px] rounded-xl border px-3 text-sm font-medium transition-colors whitespace-nowrap ${
+                    className={`min-h-[48px] rounded-2xl px-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                       profile.mainChallenge === opt
-                        ? 'border-orange-500/70 bg-orange-500/15 text-orange-200'
-                        : 'border-slate-800 bg-[#070B14] text-slate-300 hover:border-slate-600'
+                        ? 'bg-[#1E2430] text-[#FBF7F0]'
+                        : 'bg-[#F3EDE2] text-[#4C5564] hover:text-[#1E2430]'
                     }`}
                   >
                     {opt}
@@ -584,11 +566,11 @@ export function Onboarding({
 
           {step === 4 && (
             <div>
-              <h2 className="font-display text-2xl font-bold text-slate-50">
-                En güçlü olduğunu düşündüğün becerilerin neler?
+              <h2 className="font-display text-2xl font-bold text-[#1E2430]">
+                En güçlü olduğunu düşündüğün beceriler?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Büyük unvanlar değil, gerçekten yapabildiğin işleri seç (en fazla 6 tane).
+              <p className="mt-1.5 text-sm text-[#566070]">
+                Büyük unvanlar değil, gerçekten elinden gelen şeyleri seç (en fazla 6 tane).
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2">
@@ -599,10 +581,10 @@ export function Onboarding({
                       key={skill}
                       type="button"
                       onClick={() => toggleSkill(skill)}
-                      className={`min-h-[40px] rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[40px] rounded-2xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                         selected
-                          ? 'border-sky-400/60 bg-sky-500/15 text-sky-200'
-                          : 'border-slate-800 bg-[#070B14] text-slate-300 hover:border-slate-600'
+                          ? 'bg-[#D8F0E1] text-[#1E2430]'
+                          : 'bg-[#F3EDE2] text-[#4C5564] hover:text-[#1E2430]'
                       }`}
                     >
                       {skill}
@@ -611,7 +593,7 @@ export function Onboarding({
                 })}
               </div>
 
-              <div className="mt-5 flex gap-2">
+              <div className="mt-4 flex gap-2">
                 <input
                   type="text"
                   value={skillInput}
@@ -623,20 +605,23 @@ export function Onboarding({
                     }
                   }}
                   placeholder="Başka bir beceri ekle..."
-                  className="min-h-[44px] flex-1 rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
+                  className="min-h-[44px] flex-1 rounded-2xl bg-[#FBF7F0] px-4 text-sm text-[#1E2430] placeholder:text-[#7A828F]"
                 />
                 <button
                   type="button"
                   onClick={addCustomSkill}
-                  className="min-h-[44px] rounded-xl border border-slate-700 bg-[#141D33] px-4 text-sm font-semibold text-slate-100 hover:border-slate-500 whitespace-nowrap"
+                  className="min-h-[44px] rounded-2xl bg-[#F3EDE2] px-4 text-sm font-semibold text-[#1E2430] hover:bg-[#FAF1B6] whitespace-nowrap"
                 >
                   Ekle
                 </button>
               </div>
 
               {profile.skills.length > 0 && (
-                <p className="mt-4 text-xs text-slate-400">
-                  Seçilenler: <span className="text-slate-200">{profile.skills.join(' · ')}</span>
+                <p className="mt-4 text-xs text-[#6B7380]">
+                  Seçilenler:{' '}
+                  <span className="font-semibold text-[#1E2430]">
+                    {profile.skills.join(' · ')}
+                  </span>
                 </p>
               )}
             </div>
@@ -644,24 +629,24 @@ export function Onboarding({
 
           {step === 5 && (
             <div>
-              <h2 className="font-display text-2xl font-bold text-slate-50">
-                Önümüzdeki 6 ay içinde ulaşmak istediğin tek ana hedef ne?
+              <h2 className="font-display text-2xl font-bold text-[#1E2430]">
+                Önümüzdeki 6 ayda tek ana hedefin ne?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Abartılı olmasın. Gerçekten işine yarayacak, somut bir cümle yaz.
+              <p className="mt-1.5 text-sm text-[#566070]">
+                Abartılı olmasın. Gerçekten işine yarayacak sade bir cümle yeter.
               </p>
 
               <textarea
                 rows={4}
                 value={profile.sixMonthGoal}
                 onChange={(e) => setProfile((p) => ({ ...p, sixMonthGoal: e.target.value }))}
-                placeholder="Örn: İşimi bırakmadan daha iyi maaşlı bir dijital pazarlama pozisyonuna geçmek ve 2 aylık acil durum fonu oluşturmak."
-                className="mt-5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] p-4 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
+                placeholder="Örn: İşimi bırakmadan daha iyi bir pozisyona geçmek ve 2 aylık kenar parası yapmak."
+                className="mt-5 w-full rounded-2xl bg-[#FBF7F0] p-4 text-sm leading-relaxed text-[#1E2430] placeholder:text-[#7A828F] focus:outline-none focus:ring-2 focus:ring-[#1E2430]/15"
               />
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="onb-cur-role" className="text-xs font-medium text-slate-300">
+                  <label htmlFor="onb-cur-role" className="text-xs font-semibold text-[#566070]">
                     Mevcut iş / bölüm (opsiyonel)
                   </label>
                   <input
@@ -670,12 +655,12 @@ export function Onboarding({
                     value={profile.currentRole}
                     onChange={(e) => setProfile((p) => ({ ...p, currentRole: e.target.value }))}
                     placeholder="Örn: Öğrenci / Destek Uzmanı"
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-target-role" className="text-xs font-medium text-slate-300">
-                    Hedeflediğin rol / alan (opsiyonel)
+                  <label htmlFor="onb-target-role" className="text-xs font-semibold text-[#566070]">
+                    Hedeflediğin alan (opsiyonel)
                   </label>
                   <input
                     id="onb-target-role"
@@ -683,7 +668,7 @@ export function Onboarding({
                     value={profile.targetRole}
                     onChange={(e) => setProfile((p) => ({ ...p, targetRole: e.target.value }))}
                     placeholder="Örn: Dijital Pazarlama"
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -730,7 +715,7 @@ export function Onboarding({
                       },
                     })
                   }
-                  className="min-h-[40px] text-xs font-medium text-sky-400 underline underline-offset-4 hover:text-sky-300"
+                  className="min-h-[40px] text-xs font-semibold text-[#235D8F] underline underline-offset-4"
                 >
                   Şimdilik temel özetle ana sayfaya geç
                 </button>
@@ -742,16 +727,16 @@ export function Onboarding({
             <div className="mt-5">
               <LoadingPanel
                 title="Durum özetin hazırlanıyor..."
-                subtitle="Baskı alanların, finansal riskin ve 30 günlük başlangıç planın oluşturuluyor."
+                subtitle="30 günlük küçük başlangıç adımları çıkarılıyor."
               />
             </div>
           )}
 
-          <div className="mt-7 flex items-center justify-between gap-3 border-t border-slate-800/80 pt-5">
+          <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#1E2430]/8 pt-5">
             <button
               type="button"
               onClick={onUseDemo}
-              className="min-h-[44px] text-xs font-medium text-slate-400 underline underline-offset-4 hover:text-slate-200 whitespace-nowrap"
+              className="min-h-[44px] text-xs font-semibold text-[#6B7380] underline underline-offset-4 hover:text-[#1E2430] whitespace-nowrap"
             >
               Örnek profili kullan
             </button>
@@ -759,9 +744,9 @@ export function Onboarding({
               type="button"
               disabled={loading}
               onClick={validateAndNext}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-400 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[#1E2430] px-6 text-sm font-semibold text-[#FBF7F0] hover:bg-[#313A4B] disabled:opacity-50 whitespace-nowrap"
             >
-              {step === 5 ? 'Özetimi oluştur' : 'Devam et'}
+              {step === 5 ? 'Özetimi çıkar' : 'Devam et'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

@@ -3,31 +3,30 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --rota-bg: #060914;
-    --rota-surface: #0C1226;
-    --rota-surface-elevated: #121A34;
-    --rota-border: rgba(165, 180, 252, 0.13);
-    --rota-accent-orange: #F97316;
-    --rota-accent-violet: #8B5CF6;
-    --rota-accent-blue: #38BDF8;
+    color-scheme: light;
+    --rota-bg: #FBF7F0;
+    --rota-surface: #FFFFFF;
+    --rota-soft: #F3EDE2;
+    --rota-ink: #1E2430;
+    --rota-ink-muted: #566070;
+    --rota-line: rgba(30, 36, 48, 0.11);
+    --rota-coral: #F06A52;
+    --rota-blue: #D8ECFC;
+    --rota-green: #D8F0E1;
+    --rota-peach: #FCE2DA;
+    --rota-lemon: #FAF1B6;
   }
 
   html {
     background-color: var(--rota-bg);
-    color: #F1F5F9;
+    color: var(--rota-ink);
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
-    letter-spacing: 0.005em;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     background-color: var(--rota-bg);
-    background-image:
-      radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.14), transparent 36%),
-      radial-gradient(circle at 92% 8%, rgba(249, 115, 22, 0.09), transparent 32%);
-    background-attachment: fixed;
-    color: #F1F5F9;
+    color: var(--rota-ink);
     min-height: 100dvh;
     overflow-x: clip;
   }
@@ -42,7 +41,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Subtle dark scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -51,11 +49,8 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.22);
+    background: rgba(30, 36, 48, 0.18);
     border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(148, 163, 184, 0.36);
   }
 }
 

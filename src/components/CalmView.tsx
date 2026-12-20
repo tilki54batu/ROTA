@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Pause, Play, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Clock, Pause, Play, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import type { DeferredImpulse, MoodType, UserProfile } from '../types/rota';
 import { rotaApi } from '../lib/api';
 import { detectCrisisSignals } from '../lib/crisis';
@@ -11,7 +11,7 @@ import {
   LoadingPanel,
 } from './ui/RotaPrimitives';
 
-const CALM_IMG = '/src/assets/images/rota_calm_horizon_1797784132359.jpg';
+const ILLUS_CALM = '/src/assets/images/rota_illus_calm_1797786150915.jpg';
 
 const CALM_EMOTIONS: MoodType[] = [
   'Kaygılı',
@@ -29,7 +29,7 @@ const IMPULSE_OPTIONS = [
   'Kayıt dışı işe girme',
   'İlişkiyi öfkeyle bitirme',
   'Birikimi tek kararda harcama',
-  'Kriz anında önemli mesaj gönderme',
+  'Sinirle önemli mesaj gönderme',
 ];
 
 export function CalmView({
@@ -37,11 +37,13 @@ export function CalmView({
   deferredImpulses,
   onMoodChange,
   onDeferImpulse,
+  onDeleteImpulse,
 }: {
   profile: UserProfile;
   deferredImpulses: DeferredImpulse[];
   onMoodChange: (mood: MoodType) => void;
   onDeferImpulse: (item: DeferredImpulse) => void;
+  onDeleteImpulse: (id: string) => void;
 }) {
   const [emotion, setEmotion] = useState<MoodType>(
     CALM_EMOTIONS.includes(profile.currentMood) ? profile.currentMood : 'Kaygılı'
@@ -81,9 +83,11 @@ export function CalmView({
 
   const breathPhase =
     !running
-      ? 'Başlattığında 60 saniyelik yavaşlama akışı başlar'
+      ? secondsLeft === 0
+        ? '60 saniye bitti. Biraz daha hafif hissediyor musun?'
+        : 'Hazır olunca başlat; 60 saniye sadece nefes alacağız.'
       : secondsLeft % 8 >= 4
-        ? 'Burnundan yavaşça nefes al (4 sn)'
+        ? 'Burnundan yavaşça al (4 sn)'
         : 'Ağzından uzun ve sakin ver (4 sn)';
 
   const handleDefer = (label: string) => {
@@ -100,7 +104,7 @@ export function CalmView({
       deferredUntil: until,
       createdAt: new Date().toISOString(),
     });
-    setDeferredNotice(`"${label}" kararı 24 saat sonrasına (${until}) ertelendi.`);
+    setDeferredNotice(`“${label}” kararı yarına (${until}) bırakıldı.`);
   };
 
   const submitReflection = async () => {
@@ -125,73 +129,49 @@ export function CalmView({
   };
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* Calm Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-violet-400/20 min-h-[200px]">
+    <div className="mx-auto max-w-3xl space-y-6 pb-8">
+      {/* Calm Warm Peach Hero */}
+      <section className="flex flex-col items-start gap-5 rounded-3xl bg-[#FCE2DA] p-6 sm:flex-row sm:items-center sm:p-7">
         <ImageWithFallback
-          src={CALM_IMG}
-          alt="Sakin akşamüstü deniz ufku"
-          className="h-full w-full absolute inset-0"
-          overlayClassName="bg-gradient-to-t from-[#070B14] via-[#070B14]/55 to-[#0B0F1F]/35"
+          src={ILLUS_CALM}
+          alt="Sakin nefes alan karakter illüstrasyonu"
+          className="h-24 w-24 shrink-0 rounded-3xl sm:h-28 sm:w-28"
+          fallbackBg="bg-[#FCE2DA]"
         />
-        <div className="relative p-6 sm:p-8 flex flex-col justify-end min-h-[200px]">
-          <p className="text-xs font-medium text-violet-300">Kafam Doldu · Acil Fren</p>
-          <h1 className="mt-2 font-display text-2xl font-bold text-slate-50 sm:text-3xl">
-            Şu an hiçbir şeyi çözmek zorunda değilsin.
+        <div>
+          <p className="text-xs font-semibold text-[#6A352C]">Kafam doldu</p>
+          <h1 className="mt-1 font-display text-2xl font-bold leading-snug text-[#1E2430] sm:text-3xl">
+            Şu an karar vermek zorunda değilsin.
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-200">
-            Öfke, panik veya tükenmişlik yükseldiğinde verilen kararların çoğu ertesi gün daha
-            pahalıya patlar. Önce 60 saniye yavaşla.
+          <p className="mt-1.5 text-sm leading-relaxed text-[#5A312A]">
+            Öfke, panik ya da tükenmişlik yüksekken verilen kararlar ertesi gün daha ağır gelir.
+            Önce 60 saniye yavaşlayalım.
           </p>
         </div>
       </section>
 
-      {/* Crisis Immediate Check */}
       {(localCrisis || aiResponse?.isCrisis) && <CrisisAlertCard />}
 
-      {/* 1. Emotion Picker */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6">
-        <h2 className="font-display text-base font-semibold text-slate-50">
-          1. Şu an hangi duygu ağır basıyor?
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {CALM_EMOTIONS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => {
-                setEmotion(item);
-                onMoodChange(item);
-              }}
-              className={`min-h-[42px] rounded-xl border px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                emotion === item
-                  ? 'border-violet-400/70 bg-violet-500/20 text-violet-100'
-                  : 'border-slate-800 bg-[#070B14] text-slate-300 hover:border-slate-600'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. 60-Second Slowdown Timer + Questions */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col gap-4 border-b border-slate-800/70 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* 1. 60-Second Timer */}
+      <section className="rounded-3xl bg-[#FFFFFF] p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-50">
-              2. 60 saniyelik yavaşlama akışı
+            <h2 className="font-display text-base font-bold text-[#1E2430]">
+              60 saniye nefes molası
             </h2>
-            <p className="mt-1 text-sm text-violet-200">{breathPhase}</p>
+            <p className="mt-1 text-sm text-[#566070]">{breathPhase}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono-num text-3xl font-semibold text-slate-50">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono-num text-3xl font-bold text-[#1E2430]">
               00:{String(secondsLeft).padStart(2, '0')}
             </span>
             <button
               type="button"
-              onClick={() => setRunning((r) => !r)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400 whitespace-nowrap"
+              onClick={() => {
+                if (secondsLeft === 0) setSecondsLeft(60);
+                setRunning((r) => !r);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#1E2430] px-4 text-sm font-semibold text-[#FBF7F0] whitespace-nowrap"
             >
               {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {running ? 'Duraklat' : secondsLeft === 0 ? 'Tekrar' : 'Başlat'}
@@ -203,16 +183,48 @@ export function CalmView({
                 setRunning(false);
                 setSecondsLeft(60);
               }}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl bg-[#F3EDE2] text-[#4C5564] hover:text-[#1E2430]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
+      </section>
 
+      {/* 2. Emotion Picker */}
+      <section className="space-y-3">
+        <h2 className="font-display text-base font-bold text-[#1E2430]">
+          Şu an en çok ne hissediyorsun?
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {CALM_EMOTIONS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => {
+                setEmotion(item);
+                onMoodChange(item);
+              }}
+              className={`min-h-[42px] rounded-2xl px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
+                emotion === item
+                  ? 'bg-[#1E2430] text-[#FBF7F0]'
+                  : 'bg-[#F3EDE2] text-[#4C5564] hover:bg-[#FCE2DA] hover:text-[#1E2430]'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Quick Unload Form */}
+      <section className="rounded-3xl bg-[#FFFFFF] p-5 sm:p-6 space-y-4">
+        <h2 className="font-display text-base font-bold text-[#1E2430]">
+          İçindekini kısaca boşalt
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="calm-what" className="text-xs font-medium text-slate-300">
+            <label htmlFor="calm-what" className="text-xs font-semibold text-[#566070]">
               Şu an ne oldu?
             </label>
             <textarea
@@ -220,12 +232,12 @@ export function CalmView({
               rows={2}
               value={whatHappened}
               onChange={(e) => setWhatHappened(e.target.value)}
-              placeholder="Tek cümleyle yazman yeterli..."
-              className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] p-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              placeholder="Tek cümle yeter..."
+              className="mt-1.5 w-full rounded-2xl bg-[#FBF7F0] p-3.5 text-sm text-[#1E2430] placeholder:text-[#7A828F] focus:outline-none focus:ring-2 focus:ring-[#F06A52]/25"
             />
           </div>
           <div>
-            <label htmlFor="calm-decision" className="text-xs font-medium text-slate-300">
+            <label htmlFor="calm-decision" className="text-xs font-semibold text-[#566070]">
               Hangi kararı hemen vermek istiyorsun?
             </label>
             <textarea
@@ -233,19 +245,19 @@ export function CalmView({
               rows={2}
               value={urgentDecision}
               onChange={(e) => setUrgentDecision(e.target.value)}
-              placeholder="Örn: Patrona sert bir mesaj atıp istifa etmek..."
-              className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] p-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              placeholder="Örn: Sert bir mesaj atıp çıkmak..."
+              className="mt-1.5 w-full rounded-2xl bg-[#FBF7F0] p-3.5 text-sm text-[#1E2430] placeholder:text-[#7A828F] focus:outline-none focus:ring-2 focus:ring-[#F06A52]/25"
             />
           </div>
           <div>
-            <label htmlFor="calm-wait" className="text-xs font-medium text-slate-300">
-              Bu karar 24 saat bekleyebilir mi?
+            <label htmlFor="calm-wait" className="text-xs font-semibold text-[#566070]">
+              24 saat bekleyebilir mi?
             </label>
             <select
               id="calm-wait"
               value={canWait24h}
               onChange={(e) => setCanWait24h(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3 text-sm text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-2xl bg-[#FBF7F0] px-3.5 text-sm text-[#1E2430]"
             >
               <option>Evet, 24 saat bekleyebilir</option>
               <option>Zor ama bekletebilirim</option>
@@ -254,14 +266,14 @@ export function CalmView({
             </select>
           </div>
           <div>
-            <label htmlFor="calm-safe" className="text-xs font-medium text-slate-300">
-              Şu anda güvende misin?
+            <label htmlFor="calm-safe" className="text-xs font-semibold text-[#566070]">
+              Şu an güvende misin?
             </label>
             <select
               id="calm-safe"
               value={isSafe}
               onChange={(e) => setIsSafe(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3 text-sm text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-2xl bg-[#FBF7F0] px-3.5 text-sm text-[#1E2430]"
             >
               <option>Evet, şu an güvendeyim</option>
               <option>Duygusal olarak çok zorlanıyorum</option>
@@ -274,65 +286,80 @@ export function CalmView({
           type="button"
           disabled={loading}
           onClick={() => void submitReflection()}
-          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-violet-400/50 bg-violet-500/15 px-5 text-sm font-semibold text-violet-100 hover:bg-violet-500/25 disabled:opacity-50"
+          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#F06A52] px-5 text-sm font-semibold text-white hover:bg-[#DC5840] disabled:opacity-50"
         >
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          Şimdi yapabileceğim en küçük güvenli adım ne?
+          En küçük güvenli adımı söyle
         </button>
 
-        {error && <ErrorBanner message={error} />}
-        {loading && <LoadingPanel title="Sakin ve kısa bir değerlendirme hazırlanıyor..." />}
+        {error && <ErrorBanner message={error} onRetry={() => void submitReflection()} />}
+        {loading && <LoadingPanel title="Sakin ve kısa bir öneri hazırlanıyor..." />}
 
         {aiResponse && (
-          <div className="rounded-xl border border-violet-400/25 bg-[#121024] p-4 space-y-2.5 text-sm">
-            <p className="text-slate-100 leading-relaxed">{aiResponse.groundingNote}</p>
-            <p className="text-slate-300 text-xs leading-relaxed">
-              Neden beklemeli: {aiResponse.pauseReason}
+          <div className="rounded-2xl bg-[#D8F0E1]/70 p-4 space-y-2 text-sm text-[#1E2430]">
+            <p className="leading-relaxed">{aiResponse.groundingNote}</p>
+            <p className="text-xs leading-relaxed text-[#2C3A33]">
+              Neden bekleyelim: {aiResponse.pauseReason}
             </p>
-            <p className="pt-1 font-semibold text-emerald-300">
+            <p className="pt-1 font-bold text-[#1D6B45]">
               En küçük güvenli adım: {aiResponse.safestSmallStep}
             </p>
           </div>
         )}
       </section>
 
-      {/* 3. Defer Impulse Decisions */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0E1526] p-5 sm:p-6">
-        <h2 className="font-display text-base font-semibold text-slate-50">
-          3. Ani kararı 24 saat ertele
-        </h2>
-        <p className="mt-1 text-xs text-slate-400">
-          Birini seçip “24 saat fren” kaydı oluştur. Ertesi gün sakin kafayla tekrar bakarsın.
-        </p>
+      {/* 4. Defer Impulse Decisions */}
+      <section className="rounded-3xl bg-[#F3EDE2] p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-base font-bold text-[#1E2430]">
+            Ani kararı yarına bırak
+          </h2>
+          <p className="mt-0.5 text-xs text-[#566070]">
+            24 saatlik küçük bir fren koy. Yarın sakin kafayla tekrar bakarsın.
+          </p>
+        </div>
 
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           {IMPULSE_OPTIONS.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => handleDefer(item)}
-              className="flex min-h-[48px] items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#070B14] px-4 py-2.5 text-left text-sm text-slate-200 transition-colors hover:border-violet-400/50 hover:text-white"
+              className="flex min-h-[48px] items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2.5 text-left text-sm font-medium text-[#1E2430] transition-colors hover:bg-[#FAF1B6]"
             >
               <span>{item}</span>
-              <Clock className="h-4 w-4 shrink-0 text-violet-400" aria-hidden="true" />
+              <Clock className="h-4 w-4 shrink-0 text-[#F06A52]" aria-hidden="true" />
             </button>
           ))}
         </div>
 
         {deferredNotice && (
-          <p className="mt-4 text-xs font-medium text-emerald-300">{deferredNotice}</p>
+          <p className="text-xs font-semibold text-[#1D6B45]">{deferredNotice}</p>
         )}
 
         {deferredImpulses.length > 0 && (
-          <div className="mt-5 border-t border-slate-800/70 pt-4">
-            <p className="text-xs font-medium text-slate-400">Ertelenen kararlar</p>
-            <ul className="mt-2.5 divide-y divide-slate-800/60">
-              {deferredImpulses.slice(0, 5).map((d) => (
-                <li key={d.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
-                  <span className="text-slate-200">{d.label}</span>
-                  <span className="font-mono-num text-xs text-violet-300">
-                    Bitiş: {d.deferredUntil}
-                  </span>
+          <div className="border-t border-[#1E2430]/10 pt-4">
+            <p className="text-xs font-bold text-[#566070]">Ertelenen kararlar</p>
+            <ul className="mt-2 divide-y divide-[#1E2430]/8">
+              {deferredImpulses.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-[#1E2430]">{d.label}</p>
+                    <p className="font-mono-num text-[11px] text-[#6B7380]">
+                      Yarına bırakıldı: {d.deferredUntil}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Ertelenen kararı sil"
+                    onClick={() => onDeleteImpulse(d.id)}
+                    className="flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-xl text-[#7A828F] hover:bg-[#FCE2DA] hover:text-[#B84A2C]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -340,7 +367,7 @@ export function CalmView({
         )}
       </section>
 
-      <LegalFooterNote />
+      <LegalFooterNote compact />
     </div>
   );
 }

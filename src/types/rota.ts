@@ -1,11 +1,6 @@
-export type NavSection =
-  | 'home'
-  | 'ask'
-  | 'career'
-  | 'money'
-  | 'cv'
-  | 'calm'
-  | 'profile';
+export type NavSection = 'home' | 'ask' | 'plan' | 'profile' | 'calm';
+
+export type PlanSubView = 'hub' | 'money' | 'economy' | 'career' | 'cv' | 'culture';
 
 export type HousingStatus =
   | 'Kira'

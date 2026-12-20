@@ -5,13 +5,11 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Briefcase,
   Compass,
-  FileText,
   Home,
-  MessageSquare,
+  LayoutGrid,
+  MessageCircle,
   User,
-  Wallet,
   Wind,
 } from 'lucide-react';
 import type {
@@ -22,10 +20,10 @@ import type {
   DecisionResponse,
   DeferredImpulse,
   EconomyNewsItem,
-  HomeFocus,
   MoodType,
   NavSection,
   OnboardingSummary,
+  PlanSubView,
   ReminderItem,
   RotaState,
   ThemeAnalysis,
@@ -41,35 +39,27 @@ import {
 import { Onboarding } from './components/Onboarding';
 import { HomeView } from './components/HomeView';
 import { AskView } from './components/AskView';
-import { CareerView } from './components/CareerView';
-import { CvJobView } from './components/CvJobView';
-import { MoneyView } from './components/MoneyView';
+import { PlanView } from './components/PlanView';
 import { CalmView } from './components/CalmView';
 import { ProfileView } from './components/ProfileView';
 import { OfflineIndicator, PWAInstallButton } from './components/ui/PWAInstallButton';
 
-const ALL_NAV_ITEMS: Array<{
-  id: NavSection;
+const PRIMARY_NAV_ITEMS: Array<{
+  id: Exclude<NavSection, 'calm'>;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  calmAccent?: boolean;
 }> = [
   { id: 'home', label: 'Ana Sayfa', icon: Home },
-  { id: 'ask', label: 'Bana Sor', icon: MessageSquare },
-  { id: 'career', label: 'Kariyer', icon: Briefcase },
-  { id: 'money', label: 'Para', icon: Wallet },
-  { id: 'cv', label: 'CV ve İş', icon: FileText },
-  { id: 'calm', label: 'Kafam Doldu', icon: Wind, calmAccent: true },
-  { id: 'profile', label: 'Profilim', icon: User },
+  { id: 'ask', label: 'Bana Sor', icon: MessageCircle },
+  { id: 'plan', label: 'Planım', icon: LayoutGrid },
+  { id: 'profile', label: 'Profil', icon: User },
 ];
-
-const MOBILE_BOTTOM_TABS = ALL_NAV_ITEMS.filter((item) =>
-  ['home', 'ask', 'career', 'money', 'cv'].includes(item.id)
-);
 
 export default function App() {
   const [state, setState] = useState<RotaState>(() => loadRotaState());
   const [activeSection, setActiveSection] = useState<NavSection>('home');
+  const [planSubView, setPlanSubView] = useState<PlanSubView>('hub');
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
 
   useEffect(() => {
     saveRotaState(state);
@@ -77,6 +67,21 @@ export default function App() {
 
   const navigate = (section: NavSection) => {
     setActiveSection(section);
+    if (section === 'plan') {
+      setPlanSubView('hub');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPlanSubView = (subView: PlanSubView) => {
+    setPlanSubView(subView);
+    setActiveSection('plan');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmitHomePrompt = (text: string) => {
+    setPendingPrompt(text);
+    setActiveSection('ask');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -118,6 +123,7 @@ export default function App() {
     clearRotaState();
     setState({ ...FRESH_STATE });
     setActiveSection('home');
+    setPlanSubView('hub');
   };
 
   const updateProfile = (patch: Partial<UserProfile>) => {
@@ -153,6 +159,13 @@ export default function App() {
           done: false,
         },
       ],
+    }));
+  };
+
+  const handleDeleteWeeklyStep = (stepId: string) => {
+    setState((prev) => ({
+      ...prev,
+      weeklySteps: prev.weeklySteps.filter((s) => s.id !== stepId),
     }));
   };
 
@@ -228,10 +241,6 @@ export default function App() {
     }));
   };
 
-  const handleUpdateHomeFocus = (homeFocus: HomeFocus) => {
-    setState((prev) => ({ ...prev, homeFocus }));
-  };
-
   const handleUpdateCultureCard = (cultureCard: CultureCard) => {
     setState((prev) => ({ ...prev, cultureCard }));
   };
@@ -244,6 +253,13 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       deferredImpulses: [item, ...prev.deferredImpulses].slice(0, 20),
+    }));
+  };
+
+  const handleDeleteImpulse = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      deferredImpulses: prev.deferredImpulses.filter((i) => i.id !== id),
     }));
   };
 
@@ -270,57 +286,67 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-transparent text-slate-100 lg:flex">
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-indigo-200/10 lg:bg-[#080D1D]/90 lg:backdrop-blur-md lg:sticky lg:top-0 lg:h-dvh">
-        <div className="flex items-center gap-2.5 px-6 py-6">
-          <Compass className="h-6 w-6 text-orange-500 shrink-0" aria-hidden="true" />
-          <span className="font-display text-xl font-bold tracking-tight text-slate-50 whitespace-nowrap">
+    <div className="min-h-dvh bg-[#FBF7F0] text-[#1E2430] lg:flex">
+      {/* Desktop Warm Sidebar (4 primary sections + calm button) */}
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#1E2430]/8 lg:bg-[#F4EFE6] lg:sticky lg:top-0 lg:h-dvh">
+        <button
+          type="button"
+          onClick={() => navigate('home')}
+          className="flex items-center gap-2.5 px-6 py-6 text-left"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1E2430] text-[#FAF1B6]">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="font-display text-xl font-bold tracking-tight text-[#1E2430]">
             ROTA
           </span>
-        </div>
+        </button>
 
         <nav aria-label="Ana menü" className="flex-1 space-y-1 px-3 py-2">
-          {ALL_NAV_ITEMS.map((item) => {
+          {PRIMARY_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => navigate(item.id)}
-                className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`flex min-h-[46px] w-full items-center gap-3 rounded-2xl px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? item.calmAccent
-                      ? 'bg-violet-500/20 text-violet-100'
-                      : 'bg-gradient-to-r from-orange-500/20 to-violet-500/15 text-slate-50'
-                    : item.calmAccent
-                      ? 'text-violet-300/85 hover:bg-violet-500/10 hover:text-violet-100'
-                      : 'text-slate-400 hover:bg-indigo-300/5 hover:text-slate-100'
+                    ? 'bg-[#1E2430] text-[#FBF7F0]'
+                    : 'text-[#4C5564] hover:bg-[#EAE2D3] hover:text-[#1E2430]'
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    active
-                      ? item.calmAccent
-                        ? 'text-violet-300'
-                        : 'text-orange-400'
-                      : ''
-                  }`}
-                />
+                <Icon className="h-[18px] w-[18px] shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
           })}
+
+          <div className="pt-4">
+            <button
+              type="button"
+              onClick={() => navigate('calm')}
+              className={`flex min-h-[46px] w-full items-center gap-3 rounded-2xl px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
+                activeSection === 'calm'
+                  ? 'bg-[#F06A52] text-white'
+                  : 'bg-[#FCE2DA] text-[#5A2018] hover:bg-[#F7D3C7]'
+              }`}
+            >
+              <Wind className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              <span>Kafam Doldu</span>
+            </button>
+          </div>
         </nav>
 
-        <div className="space-y-3 border-t border-indigo-200/10 px-4 py-4 text-xs">
+        <div className="space-y-3 border-t border-[#1E2430]/8 px-4 py-4 text-xs">
           <PWAInstallButton variant="sidebar" />
           <div className="px-1">
-            <p className="font-medium text-slate-200 truncate">
-              {state.profile.name || 'Kullanıcı'} · {state.profile.city}
+            <p className="font-semibold text-[#1E2430] truncate">
+              {state.profile.name || 'Misafir'} · {state.profile.city}
             </p>
-            <p className="mt-0.5 text-slate-400 truncate">
+            <p className="mt-0.5 text-[#6B7380] truncate">
               {state.profile.housing}
               {state.profile.isDemo ? ' · Örnek profil' : ''}
             </p>
@@ -329,59 +355,50 @@ export default function App() {
       </aside>
 
       {/* Mobile Compact Top Header (52px) */}
-      <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between border-b border-indigo-200/10 bg-[#060914]/90 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[54px] items-center justify-between border-b border-[#1E2430]/8 bg-[#FBF7F0]/95 px-4 backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => navigate('home')}
           className="flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0"
         >
-          <Compass className="h-5 w-5 text-orange-500" aria-hidden="true" />
-          <span className="font-display text-lg font-bold tracking-tight text-slate-50">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1E2430] text-[#FAF1B6]">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight text-[#1E2430]">
             ROTA
           </span>
         </button>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <PWAInstallButton variant="icon" />
           <button
             type="button"
             onClick={() => navigate('calm')}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
               activeSection === 'calm'
-                ? 'bg-violet-500 text-white'
-                : 'bg-violet-500/20 text-violet-200 hover:bg-violet-500/30'
+                ? 'bg-[#F06A52] text-white'
+                : 'bg-[#FCE2DA] text-[#5A2018]'
             }`}
           >
             <Wind className="h-3.5 w-3.5" aria-hidden="true" />
             Kafam Doldu
-          </button>
-          <button
-            type="button"
-            aria-label="Profilim"
-            onClick={() => navigate('profile')}
-            className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg transition-colors ${
-              activeSection === 'profile'
-                ? 'bg-violet-500/20 text-orange-400'
-                : 'text-slate-300 hover:bg-indigo-300/10'
-            }`}
-          >
-            <User className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </header>
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-5xl px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pt-8 lg:pb-10">
+        <div className="mx-auto max-w-4xl px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
           {activeSection === 'home' && (
             <HomeView
               state={state}
               onNavigate={navigate}
+              onOpenPlanSubView={openPlanSubView}
+              onSubmitPrompt={handleSubmitHomePrompt}
               onToggleStep={handleToggleStep}
               onAddStep={handleAddWeeklyStep}
+              onDeleteStep={handleDeleteWeeklyStep}
               onMoodChange={handleMoodChange}
-              onUpdateHomeFocus={handleUpdateHomeFocus}
-              onUpdateCultureCard={handleUpdateCultureCard}
             />
           )}
 
@@ -389,36 +406,29 @@ export default function App() {
             <AskView
               profile={state.profile}
               decisions={state.decisions}
+              pendingPrompt={pendingPrompt}
+              onConsumePendingPrompt={() => setPendingPrompt(null)}
               onSaveDecision={handleSaveDecision}
               onDeleteDecision={handleDeleteDecision}
               onAdoptWeeklySteps={handleAdoptWeeklySteps}
             />
           )}
 
-          {activeSection === 'career' && (
-            <CareerView
-              profile={state.profile}
-              roadmaps={state.careerRoadmaps}
-              onSaveRoadmap={handleSaveRoadmap}
-            />
-          )}
-
-          {activeSection === 'money' && (
-            <MoneyView
-              profile={state.profile}
-              economyNews={state.economyNews}
-              economySources={state.economySources}
-              onSaveEconomy={handleSaveEconomy}
+          {activeSection === 'plan' && (
+            <PlanView
+              state={state}
+              subView={planSubView}
+              onChangeSubView={(v) => {
+                setPlanSubView(v);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onNavigate={navigate}
               onUpdateProfile={updateProfile}
-            />
-          )}
-
-          {activeSection === 'cv' && (
-            <CvJobView
-              profile={state.profile}
-              cvAnalysis={state.cvAnalysis}
+              onSaveRoadmap={handleSaveRoadmap}
               onSaveCvAnalysis={handleSaveCv}
               onTogglePlanDay={handleTogglePlanDay}
+              onSaveEconomy={handleSaveEconomy}
+              onUpdateCultureCard={handleUpdateCultureCard}
             />
           )}
 
@@ -428,6 +438,7 @@ export default function App() {
               deferredImpulses={state.deferredImpulses}
               onMoodChange={handleMoodChange}
               onDeferImpulse={handleDeferImpulse}
+              onDeleteImpulse={handleDeleteImpulse}
             />
           )}
 
@@ -448,26 +459,33 @@ export default function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar (64px) */}
+      {/* Mobile Bottom Navigation Bar — 4 Primary Tabs */}
       <nav
         aria-label="Mobil alt navigasyon"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-indigo-200/10 bg-[#060914]/95 backdrop-blur-md pb-safe lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1E2430]/10 bg-[#FBF7F0]/95 backdrop-blur-md pb-safe lg:hidden"
       >
-        <div className="grid h-[64px] grid-cols-5 items-center">
-          {MOBILE_BOTTOM_TABS.map((item) => {
+        <div className="grid h-[64px] grid-cols-4 items-center">
+          {PRIMARY_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => navigate(item.id)}
                 className={`flex min-h-[48px] flex-col items-center justify-center gap-1 transition-colors ${
-                  active ? 'text-orange-400' : 'text-slate-400 hover:text-slate-200'
+                  active ? 'text-[#1E2430]' : 'text-[#7A828F] hover:text-[#1E2430]'
                 }`}
               >
-                <Icon className="h-[21px] w-[21px] shrink-0" />
-                <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
+                <span
+                  className={`flex h-7 w-11 items-center justify-center rounded-2xl transition-colors ${
+                    active ? 'bg-[#FAF1B6]' : 'bg-transparent'
+                  }`}
+                >
+                  <Icon className="h-[19px] w-[19px] shrink-0" />
+                </span>
+                <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">
                   {item.label}
                 </span>
               </button>
